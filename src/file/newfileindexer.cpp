@@ -9,6 +9,8 @@
 #include "fileindexerconfig.h"
 
 #include "database.h"
+#include <QDBusConnection>
+#include <QDBusMessage>
 #include "transaction.h"
 
 #include <QMimeDatabase>
@@ -75,6 +77,12 @@ void NewFileIndexer::run()
     }
 
     tr.commit();
+
+    auto message = QDBusMessage::createSignal(QStringLiteral("/files"),
+                                              QStringLiteral("org.kde"),
+                                              QStringLiteral("changed"));
+    message.setArguments({m_files});
+    QDBusConnection::sessionBus().send(message);
     Q_EMIT done();
 }
 

@@ -10,6 +10,8 @@
 #include "idutils.h"
 
 #include "database.h"
+#include <QDBusConnection>
+#include <QDBusMessage>
 #include "transaction.h"
 
 #include <QMimeDatabase>
@@ -116,6 +118,12 @@ void ModifiedFileIndexer::run()
     }
 
     tr.commit();
+
+    auto message = QDBusMessage::createSignal(QStringLiteral("/files"),
+                                              QStringLiteral("org.kde"),
+                                              QStringLiteral("changed"));
+    message.setArguments({m_files});
+    QDBusConnection::sessionBus().send(message);
     Q_EMIT done();
 }
 
